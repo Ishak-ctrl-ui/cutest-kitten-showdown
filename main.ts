@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -80,8 +80,9 @@ function main(): void {
     throw new Error(`Image dimensions ${info.width}x${info.height} exceed ${MAX_DIMENSION}x${MAX_DIMENSION}`);
   }
 
-  mkdirSync(outputDir, { recursive: true, mode: 0o755 });
-  chmodSync(outputDir, 0o755);
+  if (!existsSync(outputDir)) {
+    mkdirSync(outputDir, { recursive: true, mode: 0o755 });
+  }
   writeFileSync(outputPath, data, { mode: 0o644 });
   chmodSync(outputPath, 0o644);
   console.log(`Wrote ${outputPath} (${info.format} ${info.width}x${info.height}, ${data.byteLength} bytes)`);
